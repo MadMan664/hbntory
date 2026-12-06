@@ -1,0 +1,23 @@
+---
+config:
+  layout: elk
+---
+flowchart TB
+    staff(["Employees and admin"])
+    customers(["Customers"])
+    backoffice["Backoffice"]
+    client["Client Web Interface"]
+    ai["AI Query Service"]
+    mcp["Product MCP Server"]
+    api["Product API"]
+    db[("Database")]
+
+    staff -->|"HTTP, after login"| backoffice
+    customers -->|HTTP| client
+    client -->|REST| ai
+    ai -->|"MCP (stdio)"| mcp
+    backoffice -->|HTTP| api
+    mcp -->|HTTP| api
+    backoffice -->|SQLAlchemy| db
+    mcp -->|read-only| db
+    api ~~~ db
