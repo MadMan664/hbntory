@@ -1,4 +1,4 @@
-# Decision Record (Task 0.2)
+# Decision Record 
 
 ## 1. Backoffice: Server-Side Rendering
 
