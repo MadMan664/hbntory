@@ -9,3 +9,4 @@ load_dotenv(os.path.join(HERE, ".env"))
 DATABASE_URL = os.getenv("DATABASE_URL",
                          "sqlite:///" + os.path.join(HERE, "hbntory.db"))
 PRODUCT_API_URL = os.getenv("PRODUCT_API_URL", "http://localhost:5001")
+SECRET_KEY = os.getenv("SECRET_KEY") or os.urandom(24).hex()
