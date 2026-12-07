@@ -39,6 +39,13 @@ def login():
     return redirect(url_for("home"))
 
 
+@auth_bp.route("/logout")
+def logout():
+    """End the session and go back to the login page."""
+    session.clear()
+    return redirect(url_for("auth.login"))
+
+
 def role_required(role):
     """Allow the route only to logged-in users with this role (else 403)."""
     def decorator(view):

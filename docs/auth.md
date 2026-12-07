@@ -7,6 +7,7 @@
 - On success, only the user's id is stored in the Flask session.
 - Before every request, `backoffice/app.py` loads the user again from the database, so a soft-deleted user is logged out at once.
 - Every Backoffice route except the login page requires a logged-in user. Anonymous visitors are sent to the login page.
+- `GET /logout` clears the session and goes back to the login page.
 
 ## Session or Token
 
