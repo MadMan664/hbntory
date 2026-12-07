@@ -28,6 +28,6 @@
 
 Enforced on the backend:
 
-1. `admin_required` and `common_required` in `backoffice/routes/auth.py` answer `403` to the wrong role. Admin routes use `admin_required`; stock routes use `common_required`.
-2. `add_stock` and `remove_stock` in `backoffice/services/stock_rules.py` refuse non-common users and always use the logged-in user's own branch.
+1. `admin_required` and `common_required` in `backoffice/routes/auth.py` answer `403` to the wrong role. User-management routes must use `admin_required`, and stock routes must use `common_required`.
+2. `add_stock` and `remove_stock` in `backoffice/services/stock_rules.py` refuse non-common users and always use the logged-in user's own branch, so the admin cannot change stock even through a route without a decorator.
 3. The database keeps the admin without a branch.
