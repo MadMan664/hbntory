@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Backoffice - Stock</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <p><a href="/logout">Log out</a></p>
+  <h1>Branch: {{ branch }}</h1>
+
+  {% if message %}
+    <p class="message">{{ message }}</p>
+  {% endif %}
+
+  <h3>Products in stock</h3>
+  {% if stock %}
+    <table>
+      <tr><th>ID</th><th>Product</th><th>Quantity</th></tr>
+      {% for item in stock %}
+        <tr><td>{{ item.id }}</td><td>{{ item.name }}</td><td>{{ item.quantity }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No products in stock.</p>
+  {% endif %}
+
+  <h3>Check quantity</h3>
+  <form action="/stock/check">
+    {% include "product_select.html" %}
+    <button>Check</button>
+  </form>
+
+  <h3>Add stock</h3>
+  <form action="/stock/add" method="post">
+    {% include "product_select.html" %}
+    <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+    <button>Add</button>
+  </form>
+
+  <h3>Remove stock</h3>
+  <form action="/stock/remove" method="post">
+    {% include "product_select.html" %}
+    <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+    <button>Remove</button>
+  </form>
+</body>
+</html>

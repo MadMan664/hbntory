@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Backoffice - User</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <p><a href="/admin/users">Back to users</a></p>
+
+  {% if user %}
+    <h1>Edit {{ user.username }}</h1>
+  {% else %}
+    <h1>Create user</h1>
+  {% endif %}
+
+  {% if error %}
+    <p class="message">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label>Username
+      <input name="username" value="{{ user.username if user }}" required>
+    </label>
+
+    <label>Password
+      {% if user %}
+        <input name="password" type="password" placeholder="Leave empty to keep it">
+      {% else %}
+        <input name="password" type="password" required>
+      {% endif %}
+    </label>
+
+    <label>Branch
+      <select name="branch_id">
+        {% for branch in branches %}
+          <option value="{{ branch.id }}" {% if user and user.branch_id == branch.id %}selected{% endif %}>
+            {{ branch.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <button>Save</button>
+  </form>
+</body>
+</html>

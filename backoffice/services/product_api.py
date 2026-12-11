@@ -22,3 +22,17 @@ def product_exists(product_id):
             "The Product API answered with error {}".format(
                 response.status_code))
     return True
+
+
+def list_products():
+    """Return {product id: product name} for the products in the Product API."""
+    url = "{}/api/v1/products?limit=100".format(PRODUCT_API_URL)
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError):
+        raise ProductAPIError("The Product API is unreachable")
+    if isinstance(data, dict):
+                data = data.get("results", [])
+    return {product["id"]: product["name"] for product in data}
