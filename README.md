@@ -1,482 +1,119 @@
-<div align="center">
+<h1 align="center">HBntory</h1>
 
-# HBntory
+<p align="center" dir="rtl">نظام إدارة المخزون متعدد الفروع والاستعلام عن المنتجات باستخدام مساعد ذكي.</p>
 
-**نظام إدارة المخزون متعدد الفروع، مدعوم بمساعد ذكي متصل بأدوات النظام.**
-
-مشروع تكاملي في Holberton School يجمع بين إدارة المخزون بصلاحيات محددة، وكتالوج المنتجات الخارجي، والاستعلام عن المخزون باللغة الطبيعية باستخدام بروتوكول Model Context Protocol (MCP).
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=flat-square)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![MCP](https://img.shields.io/badge/MCP-stdio-635BFF?style=flat-square)
-![OpenAI](https://img.shields.io/badge/OpenAI-Responses_API-412991?style=flat-square)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?style=flat-square)
-
-[نظرة عامة](#overview) · [المعمارية](#architecture) · [التشغيل](#getting-started) · [توثيق API](#api-reference) · [الاختبارات](#testing) · [فريق العمل](#team)
-
-</div>
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="Flask" src="https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white">
+  <img alt="SQLAlchemy" src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=flat-square">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-stdio-635BFF?style=flat-square">
+  <img alt="OpenAI" src="https://img.shields.io/badge/OpenAI-Responses_API-412991?style=flat-square">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+</p>
 
 ---
 
-<a name="overview"></a>
+<h2 dir="rtl" align="right">نبذة عن المشروع</h2>
 
-## نظرة عامة
+<p dir="rtl" align="right">مشروع تكاملي ضمن <bdi>Holberton School</bdi> لإدارة مخزون المنتجات في عدة فروع. يتيح للموظفين إضافة الكميات وخصمها والتحقق من توفر المنتجات في فروعهم، وللمدير إدارة حسابات الموظفين وتحديد فروعهم.</p>
 
-يهدف HBntory إلى إدارة مخزون شركة تمتلك عدة فروع فعلية. يستطيع الموظفون إدارة المخزون من خلال لوحة خلفية (Backoffice) تتطلب تسجيل الدخول، بينما يستطيع العملاء الاستفسار عن المنتجات والأسعار والكميات المتوفرة عبر واجهة محادثة عامة.
+<p dir="rtl" align="right">يوفر النظام أيضًا واجهة محادثة للعملاء للاستعلام عن الأسعار والكميات والفروع التي تتوفر فيها المنتجات، دون الحاجة إلى تسجيل الدخول. يستخدم المساعد بروتوكول <bdi>Model Context Protocol (MCP)</bdi> للوصول إلى بيانات الكتالوج والمخزون من خلال أدوات محددة للقراءة فقط.</p>
 
-يفصل المشروع بين **بيانات كتالوج المنتجات** و**بيانات المخزون**. تتولى خدمة خارجية للقراءة فقط توفير معلومات المنتجات، بينما يتولى HBntory تخزين الكميات والمستخدمين والفروع محليًا. ويربط المساعد الذكي بين المصدرين باستخدام مجموعة محددة من أدوات MCP، دون منحه صلاحية تعديل قاعدة البيانات.
+<h2 dir="rtl" align="right">وظائف النظام</h2>
 
-### أبرز المزايا
+<h3 dir="rtl" align="right">لوحة الإدارة — Backoffice</h3>
 
-| المجال | الوظائف |
-| :--- | :--- |
-| لوحة الإدارة | المصادقة بالجلسات، والتحكم في الصلاحيات حسب الدور، وإدارة مخزون كل فرع |
-| إدارة المستخدمين | إنشاء حسابات الموظفين وتعديلها وحذفها منطقيًا وربطها بالفروع |
-| المخزون | إضافة الكميات وخصمها والاستعلام عنها والتحقق من المنتجات ومنع الكميات السالبة |
-| كتالوج المنتجات | البحث واسترجاع معلومات المنتجات من Product API الخارجي |
-| المساعد الذكي | الإجابة عن الأسعار والمنتجات وتوفرها في الفروع وقوائم التسوق |
-| قوائم التسوق | تحديد الفروع القادرة على تلبية القائمة أو توزيعها على عدة فروع أو توضيح العجز |
-| الموثوقية | التحقق من المدخلات، وحدود لاستدعاء الأدوات، ومعالجة تعطل الخدمات، واختبارات تكامل محلية |
+<ul dir="rtl" align="right">
+  <li>تسجيل الدخول والخروج وإدارة الجلسات.</li>
+  <li>إنشاء حسابات الموظفين وتعديلها وتعطيلها بواسطة المدير.</li>
+  <li>ربط كل موظف بفرع واحد ومنع الوصول إلى مخزون الفروع الأخرى.</li>
+  <li>عرض المخزون والتحقق من الكميات وإضافة الوحدات وخصمها.</li>
+  <li>التحقق من صحة المنتج والكمية ومنع المخزون السالب.</li>
+</ul>
 
-### أدوار المستخدمين وصلاحياتهم
+<h3 dir="rtl" align="right">واجهة العملاء — Client Web</h3>
 
-| الوظيفة | المدير (Admin) | الموظف (`common`) | العميل |
-| :--- | :---: | :---: | :---: |
-| إدارة حسابات الموظفين | نعم | — | — |
-| عرض مخزون الفرع الخاص | — | نعم | — |
-| إضافة وخصم مخزون الفرع الخاص | — | نعم | — |
-| الاستعلام عبر المساعد العام | نعم | نعم | نعم |
+<ul dir="rtl" align="right">
+  <li>البحث عن المنتجات والاستعلام عن تفاصيلها وأسعارها.</li>
+  <li>الاستعلام عن توفر منتج في جميع الفروع أو عرض مخزون فرع محدد.</li>
+  <li>التحقق من إمكانية توفير قائمة مشتريات من فرع واحد أو عدة فروع.</li>
+  <li>تحديد الكميات الناقصة عندما لا يكفي المخزون لتلبية القائمة.</li>
+</ul>
 
-واجهة العميل لا تتطلب حسابًا في لوحة الإدارة، ولا يملك المساعد الذكي أي أداة لتعديل المخزون.
-
-<a name="architecture"></a>
-
-## معمارية النظام
+<h2 dir="rtl" align="right">معمارية النظام</h2>
 
 ```mermaid
 flowchart TB
-    Staff["الموظفون والمدير"] -->|HTTP بعد تسجيل الدخول| BO["Backoffice · Flask / Jinja :5000"]
-    Customer["العميل"] --> WEB["Client Web · HTML / CSS / JS :5500"]
-    WEB -->|REST / JSON| AI["AI Query Service · Flask :5002"]
-    AI <-->|Responses API| LLM["OpenAI"]
-    AI <-->|MCP over stdio| MCP["Product MCP Server"]
-    BO -->|SQLAlchemy · قراءة وكتابة| DB[("SQLite · المخزون")]
-    MCP -->|قراءة فقط| DB
-    BO -->|HTTP / JSON| CAT["External Product API :5001"]
-    MCP -->|HTTP / JSON| CAT
+    Staff["Admin / Employee"] --> Backoffice["Backoffice | :5000"]
+    Customer["Customer"] --> Client["Client Web | :5500"]
+    Client -->|REST / JSON| AI["AI Query Service | :5002"]
+    AI <-->|Responses API| OpenAI["OpenAI"]
+    AI -->|MCP / stdio| MCP["Product MCP Server"]
+    Backoffice -->|SQLAlchemy: read / write| DB[("SQLite Inventory")]
+    MCP -->|Read-only SQL| DB
+    Backoffice -->|HTTP| Catalog["External Product API | :5001"]
+    MCP -->|HTTP| Catalog
 ```
 
-### الخدمات ومسؤولياتها
+<p dir="rtl" align="right">يتكون النظام من أربع خدمات محلية تعمل على منافذ مستقلة، وخادم <bdi>MCP</bdi> تبدأه خدمة الذكاء الاصطناعي تلقائيًا عبر <code>stdio</code> دون الحاجة إلى منفذ إضافي.</p>
 
-| المكوّن | التقنية | العنوان الافتراضي | المسؤولية |
-| :--- | :--- | :--- | :--- |
-| Backoffice | Flask, Jinja, SQLAlchemy | `http://127.0.0.1:5000` | المصادقة وإدارة الموظفين والمخزون |
-| Product API | خدمة خارجية عبر Docker | `http://localhost:5001` | كتالوج المنتجات والأسعار للقراءة فقط |
-| AI Query Service | Flask, OpenAI SDK | `http://127.0.0.1:5002` | استقبال الطلبات بصيغة JSON وإدارة المساعد الذكي |
-| Client Web | HTML, CSS, JavaScript | `http://127.0.0.1:5500` | واجهة محادثة عامة للعملاء |
-| Product MCP Server | Python, MCP SDK v2 | `stdio` (دون منفذ HTTP) | أدوات محددة للبحث والاستعلام عن المخزون |
-| Database | SQLite | `backoffice/hbntory.db` | المستخدمون والفروع وكميات المخزون |
+| Component | Port | Responsibility |
+| :--- | :---: | :--- |
+| Backoffice | `5000` | Staff authentication, user management and stock operations |
+| External Product API | `5001` | Read-only supplier catalog |
+| AI Query Service | `5002` | Customer questions and agent orchestration |
+| Client Web | `5500` | Public chat interface |
+| Product MCP Server | — | Catalog and read-only inventory tools |
+| SQLite | — | Users, branches and stock quantities |
 
-تُشغّل خدمة الذكاء الاصطناعي خادم MCP كعملية فرعية (Subprocess) باستخدام مفسر Python النشط. لذلك لا يلزم تشغيل خدمة HTTP خامسة يدويًا.
-
-### دورة معالجة سؤال العميل
+<h3 dir="rtl" align="right">معالجة سؤال العميل</h3>
 
 ```mermaid
 sequenceDiagram
-    actor C as العميل
-    participant W as Client Web
-    participant A as AI Query Service
-    participant O as OpenAI
-    participant M as MCP Server
-    participant D as SQLite
-    participant P as Product API
-    C->>W: سؤال عن منتج
-    W->>A: POST /ask
-    A->>M: بدء جلسة stdio واكتشاف الأدوات
-    A->>O: السؤال وتعريفات الأدوات المسموحة
-    O-->>A: طلب استدعاء أداة
-    A->>M: تنفيذ الأداة المسموحة
-    opt عند الحاجة إلى معلومات المنتج
-        M->>P: GET product information
-        P-->>M: بيانات الكتالوج
+    actor Customer
+    participant Web as Client Web
+    participant AI as AI Query Service
+    participant LLM as OpenAI
+    participant MCP as MCP Server
+    participant Data as Product API / SQLite
+    Customer->>Web: Ask a question
+    Web->>AI: POST /ask
+    AI->>MCP: Discover allowed tools
+    AI->>LLM: Question + tool definitions
+    loop When a tool is required
+        LLM-->>AI: Function call
+        AI->>MCP: Execute tool
+        MCP->>Data: Read requested data
+        Data-->>MCP: Result
+        MCP-->>AI: Tool output
+        AI->>LLM: Tool output
     end
-    opt عند الحاجة إلى المخزون
-        M->>D: قراءة الفروع والمخزون
-        D-->>M: الكميات الحالية
-    end
-    M-->>A: نتيجة الأداة
-    A->>O: إرسال نتيجة التنفيذ
-    O-->>A: الإجابة باللغة الطبيعية
-    A-->>W: JSON answer
-    W-->>C: عرض الإجابة
+    LLM-->>AI: Final answer
+    AI-->>Web: JSON response
+    Web-->>Customer: Display answer
 ```
 
-يمكن للمساعد تكرار استدعاء الأدوات عند الحاجة ضمن الحد المحدد. كل سؤال مستقل، ولا يحتفظ النظام بسجل محادثات دائم.
+<p dir="rtl" align="right">يعتمد المساعد على نتائج الأدوات للحصول على الأسعار والكميات بدل تخزينها في النموذج. يظل كل سؤال مستقلًا، ولا ينفذ المساعد أي عمليات تعديل للمخزون أو حجز للمنتجات.</p>
 
-## التقنيات المستخدمة
+<h2 dir="rtl" align="right">التقنيات المستخدمة</h2>
 
-| الطبقة | التقنيات |
+| Technology | Usage |
 | :--- | :--- |
-| الواجهة الخلفية | Python, Flask |
-| واجهة الموظفين | Jinja, HTML, CSS |
-| واجهة العملاء | HTML, CSS, JavaScript |
-| قاعدة البيانات وORM | SQLite, SQLAlchemy |
-| المصادقة | Flask signed sessions, Argon2id (`argon2-cffi`) |
-| الذكاء الاصطناعي | OpenAI Responses API، ونموذج قابل للتغيير |
-| بروتوكول الأدوات | MCP SDK v2, stdio |
-| تكامل HTTP | Requests, Flask-CORS |
-| الإعدادات | python-dotenv |
-| تشغيل الخدمة الخارجية | Docker Compose |
-| الاختبارات الشاملة | Playwright (Microsoft Edge) |
-
-## هيكلة المستودع
-
-```text
-hbntory/
-├── backoffice/                 # تطبيق الموظفين والإدارة
-│   ├── app.py                  # نقطة تشغيل Flask
-│   ├── config.py               # إعدادات البيئة
-│   ├── db.py                   # محرك قاعدة البيانات والجلسات
-│   ├── models.py               # نماذج SQLAlchemy
-│   ├── init_db.py              # تهيئة قاعدة البيانات والبيانات الأولية
-│   ├── routes/                 # المصادقة والإدارة والمخزون
-│   ├── services/               # الأمان وقواعد المخزون والكتالوج
-│   ├── templates/              # صفحات Jinja
-│   ├── static/                 # التنسيقات
-│   └── requirements.txt
-├── client_web/                 # واجهة العملاء العامة
-│   ├── index.html
-│   ├── script.js
-│   └── style.css
-├── product_mcp_server/         # أدوات الكتالوج والمخزون للقراءة فقط
-│   ├── server.py
-│   ├── product_tools.py
-│   ├── stock_tools.py
-│   ├── database.py
-│   ├── test_mcp.py
-│   ├── test_stock.py
-│   └── requirements.txt
-├── ai_service/                 # المساعد الذكي وواجهة REST
-│   ├── app.py
-│   ├── agent.py
-│   ├── config.py
-│   ├── test_agent.py
-│   ├── test_connection.py
-│   ├── .env.example
-│   └── requirements.txt
-├── tests/                      # اختبارات التكامل المحلية
-│   ├── integration_test.py
-│   └── requirements.txt
-├── docs/                       # المعمارية والقرارات وتقارير الاختبارات
-└── README.md
-```
-
-<a name="getting-started"></a>
-
-## البدء وتشغيل المشروع
-
-الخطوات التالية مخصصة لبيئة التطوير المحلية. يجب تشغيل خدمات HTTP الأربع معًا. استخدم بيئة Python افتراضية واحدة للوحة الإدارة وخدمة الذكاء الاصطناعي وخادم MCP، حتى تتمكن العملية الفرعية من الوصول إلى جميع المكتبات المطلوبة.
-
-### 1. المتطلبات المسبقة
-
-- Python 3: استُخدمت بيئة Python 3.14 في الاختبارات المحلية المسجلة؛ اختر إصدارًا متوافقًا مع المكتبات، ومنها MCP v2.
-- Git وDocker مع Docker Compose (يمكن استخدام Docker Desktop على Windows).
-- مفتاح OpenAI API وإمكانية الوصول إلى النموذج المحدد. قد يترتب على استخدام API تكلفة.
-- Microsoft Edge لتشغيل سكربت Playwright الحالي (اختياري للتشغيل العادي).
-- توفر المنافذ المحلية `5000` و`5001` و`5002` و`5500`.
-
-### 2. استنساخ المستودعات
-
-من مجلد مشترك، مثل `Projects`:
-
-```bash
-git clone https://github.com/MadMan664/hbntory.git
-git clone https://github.com/hbtn-edu/hbntory-products-api.git
-cd hbntory
-```
-
-### 3. إنشاء بيئة افتراضية وتثبيت المكتبات
-
-**Windows / PowerShell**
-
-```powershell
-python -m venv backoffice/venv
-.\backoffice\venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux**
-
-```bash
-python3 -m venv backoffice/venv
-source backoffice/venv/bin/activate
-```
-
-بعد تفعيل البيئة، نفّذ من المجلد الرئيسي للمشروع:
-
-```bash
-python -m pip install --upgrade pip
-python -m pip install -r backoffice/requirements.txt -r product_mcp_server/requirements.txt -r ai_service/requirements.txt
-```
-
-### 4. إعداد متغيرات البيئة
-
-أنشئ ملف `backoffice/.env` باستخدام النموذج التالي، واستبدل القيم التوضيحية بقيمك المحلية الخاصة. لا ترفع الملف إلى GitHub.
-
-```dotenv
-ADMIN_PASSWORD=replace_with_a_unique_local_password
-SECRET_KEY=replace_with_a_random_secret
-PRODUCT_API_URL=http://localhost:5001
-```
-
-يمكن توليد مفتاح عشوائي لتوقيع الجلسات باستخدام:
-
-```bash
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-تستخدم لوحة الإدارة وأدوات MCP افتراضيًا الملف `backoffice/hbntory.db`. لتغيير المسار، اضبط `DATABASE_URL` في `backoffice/.env` على رابط SQLite يشير إلى مسار مطلق للملف. يجب أن تتصل الخدمتان بقاعدة البيانات نفسها. لا يدعم قارئ المخزون في MCP محركات قواعد بيانات أخرى أو SQLite داخل الذاكرة.
-
-أنشئ `ai_service/.env` من الملف النموذجي الموجود في المستودع:
-
-```powershell
-# Windows / PowerShell
-Copy-Item ai_service/.env.example ai_service/.env
-```
-
-```bash
-# macOS / Linux
-cp ai_service/.env.example ai_service/.env
-```
-
-عدّل الملف المنسوخ:
-
-```dotenv
-AI_API_KEY=replace_with_your_openai_api_key
-AI_BASE_URL=https://api.openai.com/v1
-AI_MODEL=gpt-5.4-mini
-```
-
-النموذج أعلاه هو الإعداد الافتراضي للمشروع. يمكن استخدام نموذج متاح عبر Responses API يدعم استدعاء الدوال وخيارات الاستجابة المستخدمة في المساعد.
-
-| المتغير | الموقع | الاستخدام |
-| :--- | :--- | :--- |
-| `ADMIN_PASSWORD` | Backoffice | مطلوب لتهيئة قاعدة البيانات وإنشاء المدير |
-| `SECRET_KEY` | Backoffice | توقيع جلسات Flask؛ يُفضّل استخدام قيمة عشوائية ثابتة محليًا |
-| `DATABASE_URL` | Backoffice | مسار SQLite مطلق اختياري، ومشترك مع MCP |
-| `PRODUCT_API_URL` | Backoffice | عنوان الكتالوج المستخدم في لوحة الإدارة وMCP |
-| `AI_API_KEY` | AI service | مفتاح الوصول إلى مزود الذكاء الاصطناعي |
-| `AI_BASE_URL` | AI service | عنوان المزود؛ افتراضيًا OpenAI |
-| `AI_MODEL` | AI service | معرّف النموذج |
-
-> [!IMPORTANT]
-> لا ترفع مفاتيح API الحقيقية أو كلمات المرور أو ملفات `.env` أو قواعد البيانات المحلية أو البيئات الافتراضية. يجب أن يبقى `ai_service/.env.example` خاليًا من بيانات الاعتماد الحقيقية.
-
-### 5. تهيئة قاعدة البيانات
-
-من المجلد الرئيسي، بعد تفعيل البيئة:
-
-```bash
-python backoffice/init_db.py
-```
-
-ينشئ الأمر الجداول وحساب `admin` وثلاثة فروع ومخزونًا تجريبيًا. تشغيله مجددًا بعد التهيئة لا يكرر البيانات الأولية ولا يعيد ضبط كلمة مرور المدير.
-
-### 6. تشغيل الخدمات
-
-افتح نوافذ Terminal مستقلة. فعّل البيئة الافتراضية في نافذتي لوحة الإدارة وخدمة الذكاء الاصطناعي باستخدام أمر الخطوة الثالثة.
-
-**Terminal 1 — External Product API** (من المستودع الخارجي المجاور)
-
-```bash
-cd ../hbntory-products-api
-docker compose up --build -d
-```
-
-**Terminal 2 — Backoffice** (من المجلد الرئيسي لـHBntory)
-
-```bash
-python -m flask --app backoffice/app.py run --port 5000
-```
-
-**Terminal 3 — AI Query Service** (من المجلد الرئيسي)
-
-```bash
-python ai_service/app.py
-```
-
-**Terminal 4 — Client Web Interface** (من المجلد الرئيسي)
-
-```bash
-python -m http.server 5500 --bind 127.0.0.1 --directory client_web
-```
-
-> [!NOTE]
-> يعمل خادم MCP تلقائيًا عند معالجة السؤال. أبقِ الخدمات الأربع قيد التشغيل أثناء الاختبارات. كتالوج المنتجات موجود في مستودع مستقل وغير مضمّن في HBntory.
-
-### 7. فتح التطبيق
-
-| الواجهة | الرابط |
-| :--- | :--- |
-| تسجيل دخول لوحة الإدارة | [http://127.0.0.1:5000/login](http://127.0.0.1:5000/login) |
-| مساعد العملاء | [http://127.0.0.1:5500](http://127.0.0.1:5500) |
-| التحقق من Product API | [http://127.0.0.1:5001/health](http://127.0.0.1:5001/health) |
-| التحقق من AI Service | [http://127.0.0.1:5002/health](http://127.0.0.1:5002/health) |
-
-سجّل الدخول باسم `admin` وكلمة المرور التي حددتها عند التهيئة. أنشئ حساب موظف عادي مرتبطًا بفرع، ثم سجّل الدخول بحسابه لإدارة المخزون. لا يستطيع المدير دخول صفحة مخزون الموظف بحكم الصلاحيات المحددة.
-
-## أمثلة الاستخدام
-
-جرّب الأسئلة التالية في واجهة العميل:
-
-- كم سعر المنتج رقم 1؟
-- في أي الفروع يتوفر Holberton Student Laptop 14؟
-- ما المنتجات المتوفرة في فرع الرياض؟
-- هل أستطيع الحصول على ثلاث وحدات من المنتج 1 وأربع وحدات من المنتج 6 من فرع واحد؟
-- أحتاج 12 وحدة من المنتج رقم 1، ما الفروع التي تستطيع توفيرها؟
-- هل لديكم 100 وحدة من المنتج رقم 1؟
-
-يمكن طرح الأسئلة بلغة العميل. تعتمد الإجابات الفعلية على البيانات الحالية وسلوك النموذج.
-
-### بيانات المخزون الأولية
-
-تُنشأ الكميات التالية عند أول تهيئة لقاعدة البيانات. وهي بيانات للعرض والتجربة، وليست قيمًا ثابتة في الإنتاج.
-
-| معرّف المنتج | مثال المنتج | الرياض | جدة | الدمام | الإجمالي |
-| :---: | :--- | ---: | ---: | ---: | ---: |
-| 1 | حاسب محمول | 10 | 5 | 0 | 15 |
-| 3 | شاشة | 5 | 0 | 10 | 15 |
-| 6 | لوحة مفاتيح | 0 | 12 | 7 | 19 |
-| 8 | فأرة | 20 | 8 | 15 | 43 |
-
-<a name="api-reference"></a>
-
-## توثيق واجهات API
-
-### AI Query Service
-
-العنوان الأساسي: `http://127.0.0.1:5002`
-
-| الطريقة | Endpoint | الوصف |
-| :--- | :--- | :--- |
-| `GET` | `/health` | التحقق من استجابة خدمة HTTP |
-| `POST` | `/ask` | معالجة سؤال مستقل باللغة الطبيعية |
-
-**استجابة التحقق — HTTP 200**
-
-```json
-{
-  "status": "ok",
-  "service": "HBntory AI Query Service"
-}
-```
-
-**الطلب**
-
-```json
-{
-  "question": "What is the available quantity of product ID 1 in Riyadh?"
-}
-```
-
-```bash
-curl -X POST http://127.0.0.1:5002/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question":"What is the available quantity of product ID 1 in Riyadh?"}'
-```
-
-**الأمر المقابل في PowerShell**
-
-```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:5002/ask `
-  -Method Post -ContentType 'application/json' `
-  -Body (@{ question = 'What is the available quantity of product ID 1 in Riyadh?' } | ConvertTo-Json)
-```
-
-**مثال توضيحي للاستجابة — HTTP 200 (وفق البيانات الأولية)**
-
-```json
-{
-  "answer": "Product ID 1 has 10 units available in Riyadh."
-}
-```
-
-ينشئ النموذج نص الإجابة، لذلك لا تكون صياغة النص ثابتة؛ الثابت هو حقل `answer`.
-
-| رمز الحالة | المعنى |
-| :--- | :--- |
-| `200` | عادت إجابة، وقد تتضمن توضيح عدم توفر المخزون أو تعذر التحقق من البيانات |
-| `400` | JSON غير صالح، أو سؤال مفقود أو فارغ، أو يتجاوز 1000 حرف |
-| `413` | حجم جسم الطلب يتجاوز 16 KiB |
-| `503` | تعذر إنشاء الإجابة بسبب خطأ غير معالج في خدمة الذكاء الاصطناعي |
-
-يسمح `/ask` بطلبات CORS من `http://localhost:5500` و`http://127.0.0.1:5500`. نجاح `/health` يدل على استجابة الخدمة، ولا يعني بالضرورة جاهزية جميع الخدمات التابعة لها.
-
-### مسارات لوحة الإدارة (Backoffice)
-
-هذه مسارات لصفحات يولّدها الخادم، وليست واجهة JSON عامة. تتطلب المسارات المحمية جلسة صالحة؛ ويؤدي استخدام الدور غير المناسب إلى HTTP 403.
-
-| الطريقة | المسار | الصلاحية |
-| :--- | :--- | :--- |
-| GET / POST | `/login` | عامة |
-| GET | `/logout` | مستخدم مسجل الدخول |
-| GET | `/` | مستخدم مسجل الدخول؛ تحويل حسب الدور |
-| GET | `/admin/users` | المدير |
-| GET / POST | `/admin/users/new` | المدير |
-| GET / POST | `/admin/users/<user_id>/edit` | المدير |
-| POST | `/admin/users/<user_id>/delete` | المدير؛ حذف منطقي |
-| GET | `/stock` | الموظف |
-| GET | `/stock/check?product_id=1` | الموظف |
-| POST | `/stock/add` | الموظف |
-| POST | `/stock/remove` | الموظف |
-
-تستقبل نماذج تعديل المخزون الحقلين `product_id` و`quantity`. يُحدد الفرع من حساب الموظف المصادق عليه، وليس من معرّف فرع يرسله العميل.
-
-### التكامل مع كتالوج المنتجات الخارجي
-
-يستخدم HBntory المسارين `GET /api/v1/products` (مع `q` و`limit` و`offset`) و`GET /api/v1/products/{product_id}`. لا يكتب النظام أي بيانات إلى الكتالوج. راجع [توثيق Product API الأصلي](https://github.com/hbtn-edu/hbntory-products-api) للاطلاع على العقد الكامل للواجهة.
-
-## توثيق أدوات MCP
-
-يستطيع المساعد استخدام خمس أدوات مصرح بها فقط عبر MCP over stdio.
-
-| الأداة | المدخلات | الوظيفة |
-| :--- | :--- | :--- |
-| `list_products` | `query=""`, `limit=20`, `offset=0` | البحث في الكتالوج الخارجي وعرض صفحاته |
-| `get_product_details` | `product_id: int` | استرجاع معلومات المنتج وسعره |
-| `get_product_stock` | `product_id: int` | عرض الكميات المتوفرة في الفروع وإجمالي المخزون |
-| `get_branch_stock` | `branch_name: str` | عرض معرّفات المنتجات المتوفرة وكمياتها في فرع محدد |
-| `check_shopping_list` | `items: list[dict[str, int]]` | التحقق من إمكانية توفير قائمة بالكميات المطلوبة |
-
-تقبل أداة قائمة المنتجات حجم صفحة من 1 إلى 100، وإزاحة غير سالبة. يجب أن تكون معرّفات المنتجات والكميات المطلوبة أعدادًا صحيحة موجبة. تُرسل قائمة التسوق بالشكل التالي:
-
-```json
-{
-  "items": [
-    {"product_id": 1, "quantity": 12}
-  ]
-}
-```
-
-### آلية تلبية قوائم التسوق
-
-تجمع الأداة الكميات للمنتجات المكررة، وتتحقق من المنتجات، ثم تبحث عن فرع يستطيع تلبية القائمة كاملة. عند عدم وجود فرع مناسب، تتحقق من مجموع الكميات وتعيد خطة توزيع ممكنة أو توضح الكميات الناقصة.
-
-| الحالة | المعنى |
-| :--- | :--- |
-| `single_branch_available` | فرع واحد أو أكثر يستطيع تلبية القائمة كاملة بشكل مستقل |
-| `multiple_branches_required` | مجموع المخزون كافٍ، وتُعاد خطة توزيع على الفروع |
-| `insufficient_stock` | الكمية الإجمالية غير كافية لمنتج واحد على الأقل |
-
-يعتمد توزيع الكميات على خوارزمية جشعة بسيطة (Greedy)، ولا يضمن اختيار أقل عدد ممكن من الفروع. كذلك لا تحجز الأداة المنتجات.
-
-## تصميم قاعدة البيانات
+| Python / Flask / Jinja | Backend services and server-rendered Backoffice |
+| HTML / CSS / JavaScript | Customer web interface |
+| SQLAlchemy / SQLite | Relational models and inventory persistence |
+| Argon2id | Password hashing |
+| MCP | Tool discovery and execution over stdio |
+| OpenAI Responses API | Natural-language queries and function calling |
+| Docker Compose | External product catalog |
+| Playwright | Browser integration tests |
+
+<h2 dir="rtl" align="right">قاعدة البيانات</h2>
 
 ```mermaid
 erDiagram
-    BRANCHES o|--o{ USERS : assigns
+    BRANCHES ||--o{ USERS : assigns
     BRANCHES ||--o{ STOCK : contains
     BRANCHES {
         int id PK
@@ -498,166 +135,277 @@ erDiagram
     }
 ```
 
-لا تحتوي قاعدة البيانات على جدول محلي للمنتجات؛ يشير `stock.product_id` إلى معرّف في الكتالوج الخارجي، وليس إلى مفتاح أجنبي محلي. يُسمح بسجل مخزون واحد لكل زوج من الفرع والمنتج.
+<ul dir="rtl" align="right">
+  <li>تخزن قاعدة البيانات المستخدمين والفروع وكميات المنتجات فقط. تأتي الأسماء والأسعار والوصف من كتالوج المنتجات الخارجي.</li>
+  <li>يمثل الحقل <code>product_id</code> معرّف المنتج في الكتالوج الخارجي، وليس مفتاحًا أجنبيًا لجدول منتجات محلي.</li>
+  <li>يُمنع تكرار سجل المنتج داخل الفرع نفسه، وتُفرض قاعدة عدم السماح بكمية سالبة على مستوى قاعدة البيانات.</li>
+  <li>يرتبط الموظف بفرع واحد، بينما لا يرتبط المدير بأي فرع.</li>
+</ul>
 
-تشمل قواعد سلامة البيانات: منع الكميات السالبة، وقصر الأدوار على القيم المسموحة، وتفرّد أسماء المستخدمين والفروع، وربط كل موظف عادي بفرع. المدير غير مرتبط بفرع. وتستخدم عملية خصم المخزون تحديث SQL مشروطًا لمنع انخفاض الكمية إلى ما دون الصفر.
+<h2 dir="rtl" align="right">هيكلة المستودع</h2>
 
-## الأمان والموثوقية
+```text
+hbntory/
+├── backoffice/
+│   ├── app.py                 # Flask application
+│   ├── config.py              # Environment configuration
+│   ├── db.py                  # Database connection
+│   ├── models.py              # SQLAlchemy models
+│   ├── init_db.py             # Database initialization
+│   ├── routes/                # Auth, admin and stock routes
+│   ├── services/              # Security, catalog and stock rules
+│   ├── templates/             # Jinja templates
+│   └── static/                # Backoffice styles
+├── client_web/
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
+├── product_mcp_server/
+│   ├── server.py              # MCP tool registration
+│   ├── product_tools.py       # External catalog tools
+│   ├── stock_tools.py         # Read-only stock tools
+│   ├── database.py            # Read-only SQLite access
+│   ├── test_mcp.py
+│   └── test_stock.py
+├── ai_service/
+│   ├── app.py                 # REST API
+│   ├── agent.py               # Agent and tool calling
+│   ├── config.py              # Provider configuration
+│   ├── .env.example
+│   ├── test_agent.py
+│   └── test_connection.py
+├── tests/
+│   ├── integration_test.py
+│   └── requirements.txt
+├── docs/
+└── README.md
+```
 
-يتضمن المشروع آليات الحماية التالية ضمن نطاق النموذج المحلي الأولي:
+<h2 dir="rtl" align="right">تشغيل المشروع محليًا</h2>
 
-- **المصادقة:** تخزين كلمات المرور باستخدام تجزئة Argon2id مع Salt بدل النص الصريح. يستخدم Flask جلسات موقّعة، ويُرفض دخول المستخدم المحذوف منطقيًا في الطلبات اللاحقة.
-- **التفويض:** فصل صلاحيات المدير والموظف، وحصر تعديل المخزون في فرع الموظف المسجل دخوله.
-- **تقييد وصول الذكاء الاصطناعي:** خمس أدوات مصرح بها فقط. تُفتح SQLite في وضع القراءة فقط، وتقتصر الاستعلامات على جدولي الفروع والمخزون.
-- **حدود المدخلات والموارد:** التحقق من الكميات والأعداد الموجبة، وتحديد حجم الطلب وطول السؤال، وحد أقصى ثماني جولات للمساعد و1200 رمز (Token) لكل استجابة من النموذج.
-- **التعامل مع تعطل الخدمات:** مهلة زمنية للطلبات إلى الكتالوج وأخطاء منظمة، واستجابة خطأ عامة عند تعطل خدمة الذكاء الاصطناعي بشكل غير متوقع.
-- **عزل بيانات الاعتماد:** استبعاد ملفات `.env` وقواعد SQLite المحلية من تتبع Git. يستخدم طلب النموذج `store=False`، ولا يعني ذلك ضمانًا شاملًا بعدم احتفاظ المزود بأي بيانات.
+<h3 dir="rtl" align="right">1. المتطلبات</h3>
 
-تُلزم تعليمات المساعد باستخدام الأدوات للحصول على معلومات المنتجات والمخزون، وعدم اختلاق البيانات، ورفض الأسئلة الخارجة عن النطاق. تقلل هذه التعليمات المخاطر، لكنها لا تضمن خلو إجابات النموذج من الأخطاء.
+<p dir="rtl" align="right">تحتاج إلى Python وGit وDocker مع إضافة Docker Compose، ومفتاح OpenAI API صالح لاستخدام المساعد. اختُبر المشروع محليًا على Windows باستخدام Python 3.14. يلزم أيضًا متصفح Microsoft Edge لتشغيل اختبار التكامل الآلي الحالي.</p>
 
-> [!WARNING]
-> المشروع نموذج أولي تعليمي محلي، وليس نظامًا محصنًا وجاهزًا للإنتاج. قبل إتاحته للعامة، أضف حماية CSRF، وحدود معدل الطلبات، وخادم إنتاج مناسب، وHTTPS، وإعدادات آمنة لملفات تعريف الارتباط، والمراقبة، وضوابط الوصول الخاصة ببيئة النشر.
+<h3 dir="rtl" align="right">2. تنزيل المستودعات</h3>
 
-<a name="testing"></a>
-
-## الاختبارات
-
-استخدم البيئة الافتراضية المشتركة، ونفّذ الأوامر من المجلد الرئيسي للمشروع. يجب أن يعمل الكتالوج الخارجي وأن تكون قاعدة البيانات مهيأة للاختبارات التي تعتمد عليهما.
-
-### اختبارات MCP والمساعد
+<p dir="rtl" align="right">استنسخ المشروع وكتالوج المنتجات الخارجي المقدم ضمن المشروع التعليمي في المجلد نفسه.</p>
 
 ```bash
-# اكتشاف أدوات الكتالوج وتجربة الاستدعاءات (راجع النتائج المطبوعة)
+git clone https://github.com/MadMan664/hbntory.git
+git clone https://github.com/hbtn-edu/hbntory-products-api.git
+cd hbntory
+```
+
+<h3 dir="rtl" align="right">3. إنشاء البيئة الافتراضية وتثبيت المكتبات</h3>
+
+**Windows — PowerShell**
+
+```powershell
+python -m venv backoffice/venv
+.\backoffice\venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS — Bash**
+
+```bash
+python3 -m venv backoffice/venv
+source backoffice/venv/bin/activate
+```
+
+<p dir="rtl" align="right">من جذر المشروع وبعد تفعيل البيئة، ثبّت متطلبات الخدمات الثلاث في البيئة نفسها؛ إذ يستخدم خادم MCP مفسر Python الخاص بخدمة الذكاء الاصطناعي.</p>
+
+```bash
+python -m pip install -r backoffice/requirements.txt -r product_mcp_server/requirements.txt -r ai_service/requirements.txt
+```
+
+<h3 dir="rtl" align="right">4. إعداد متغيرات البيئة</h3>
+
+<p dir="rtl" align="right">أنشئ الملف <code>backoffice/.env</code> وأضف الإعدادات التالية. استبدل القيم النموذجية بقيم خاصة بك. تُنشأ قاعدة SQLite تلقائيًا داخل مجلد Backoffice عند التهيئة، لذلك لا يلزم تحديد مسارها في التشغيل الافتراضي.</p>
+
+```dotenv
+ADMIN_PASSWORD=replace_with_your_password
+SECRET_KEY=replace_with_your_random_secret
+PRODUCT_API_URL=http://localhost:5001
+```
+
+<p dir="rtl" align="right">انسخ محتوى <code>ai_service/.env.example</code> إلى ملف جديد باسم <code>ai_service/.env</code>، ثم أضف مفتاحك الفعلي:</p>
+
+```dotenv
+AI_API_KEY=your_openai_api_key
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-5.4-mini
+```
+
+<p dir="rtl" align="right">لا ترفع ملفات <code>.env</code> أو المفاتيح الحقيقية إلى GitHub. يستخدم Backoffice وخادم MCP ملف قاعدة البيانات نفسه. إذا احتجت إلى تغيير مساره، فاضبط <code>DATABASE_URL</code> باستخدام مسار SQLite مطلق في <code>backoffice/.env</code>.</p>
+
+<h3 dir="rtl" align="right">5. تهيئة قاعدة البيانات</h3>
+
+```bash
+python backoffice/init_db.py
+```
+
+<p dir="rtl" align="right">ينشئ الأمر حساب المدير <code>admin</code> باستخدام كلمة المرور التي حددتها، بالإضافة إلى فروع الرياض وجدة والدمام ومخزون تجريبي. لا يؤدي تغيير كلمة المرور في ملف البيئة إلى تغيير كلمة مرور حساب مدير سبق إنشاؤه.</p>
+
+<h3 dir="rtl" align="right">6. تشغيل الخدمات</h3>
+
+<p dir="rtl" align="right">افتح أربع نوافذ طرفية. نفّذ كل مجموعة أوامر من جذر مستودع HBntory. فعّل البيئة الافتراضية في نوافذ Python قبل التشغيل.</p>
+
+**Terminal 1 — External Product API**
+
+```bash
+cd ../hbntory-products-api
+docker compose up --build -d
+```
+
+**Terminal 2 — Backoffice**
+
+```bash
+python -m flask --app backoffice/app.py run --host 127.0.0.1 --port 5000
+```
+
+**Terminal 3 — AI Query Service**
+
+```bash
+python ai_service/app.py
+```
+
+**Terminal 4 — Client Web**
+
+```bash
+python -m http.server 5500 --bind 127.0.0.1 --directory client_web
+```
+
+<p dir="rtl" align="right">أبقِ الخدمات قيد التشغيل أثناء الاستخدام. لا تشغّل خادم MCP يدويًا؛ تبدأه خدمة الذكاء الاصطناعي عند معالجة السؤال.</p>
+
+| Service | URL |
+| :--- | :--- |
+| Backoffice login | http://127.0.0.1:5000/login |
+| Product API health | http://127.0.0.1:5001/health |
+| AI service health | http://127.0.0.1:5002/health |
+| Customer interface | http://127.0.0.1:5500 |
+
+<h2 dir="rtl" align="right">طريقة الاستخدام</h2>
+
+<ol dir="rtl" align="right">
+  <li>سجّل الدخول إلى Backoffice بحساب المدير، وأنشئ حساب موظف وحدد فرعه.</li>
+  <li>سجّل الدخول بحساب الموظف لإدارة المخزون في الفرع المحدد.</li>
+  <li>افتح واجهة العملاء وأرسل سؤالًا عن أحد المنتجات أو الفروع.</li>
+  <li>غيّر كمية المنتج من Backoffice ثم أعد السؤال؛ يقرأ المساعد الكمية الحالية عند الاستعلام.</li>
+</ol>
+
+<p dir="rtl" align="right">أمثلة للأسئلة التي تدعمها واجهة العملاء:</p>
+
+```text
+What is the price of product ID 1?
+Which branches have product ID 8 in stock?
+What products are available in Riyadh?
+Can I get 3 laptops and 4 keyboards from one branch?
+```
+
+<h2 dir="rtl" align="right">واجهات API وأدوات MCP</h2>
+
+<h3 dir="rtl" align="right">خدمة الاستعلام الذكي</h3>
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Service health check |
+| `POST` | `/ask` | Submit a customer question |
+
+**Request — POST /ask**
+
+```json
+{
+  "question": "What is the available quantity of product ID 1 in Riyadh?"
+}
+```
+
+**Example response — HTTP 200**
+
+```json
+{
+  "answer": "There are 10 units available in Riyadh."
+}
+```
+
+<p dir="rtl" align="right">هذه استجابة توضيحية مبنية على بيانات التهيئة الأصلية، وتتغير الكمية بحسب المخزون الحالي. تقبل الخدمة سؤالًا نصيًا غير فارغ لا يتجاوز 1000 حرف، وتعيد <code>400</code> للمدخلات غير الصالحة و<code>413</code> للطلب الكبير و<code>503</code> عند فشل الخدمة.</p>
+
+<h3 dir="rtl" align="right">أدوات MCP</h3>
+
+| Tool | Input | Purpose |
+| :--- | :--- | :--- |
+| `list_products` | `query`, `limit`, `offset` | Search and paginate catalog products |
+| `get_product_details` | `product_id` | Retrieve product information and price |
+| `get_product_stock` | `product_id` | Check quantities across branches |
+| `get_branch_stock` | `branch_name` | List available stock in a branch |
+| `check_shopping_list` | `items` | Check fulfillment and identify shortages |
+
+<p dir="rtl" align="right">تحدد أداة قوائم المشتريات الفروع القادرة على توفير القائمة كاملة. وإذا لم يكفِ فرع واحد، تتحقق من إجمالي المخزون ثم تقترح توزيع الكميات على الفروع أو تعرض النواقص. لا تضمن الخوارزمية اختيار أقل عدد ممكن من الفروع.</p>
+
+<h2 dir="rtl" align="right">الأمان والصلاحيات</h2>
+
+<ul dir="rtl" align="right">
+  <li>تجزئة كلمات المرور باستخدام <bdi>Argon2id</bdi> وعدم تخزينها كنص صريح.</li>
+  <li>التحقق من صلاحيات المدير والموظف على الخادم باستخدام <bdi>RBAC</bdi>.</li>
+  <li>تحديد الفرع من حساب الموظف المسجل، وليس من البيانات التي يرسلها العميل.</li>
+  <li>منع خصم كمية أكبر من المخزون باستخدام عملية تحديث شرطية في قاعدة البيانات.</li>
+  <li>فتح قاعدة SQLite في وضع القراءة فقط داخل خادم MCP، وقصر استعلاماته على الفروع والمخزون.</li>
+  <li>حصر الأدوات المتاحة للمساعد في الأدوات الخمس وعدم إتاحة أدوات تعديل المخزون أو الوصول إلى بيانات الموظفين.</li>
+</ul>
+
+<h2 dir="rtl" align="right">الاختبارات</h2>
+
+<p dir="rtl" align="right">من جذر المستودع وبعد تشغيل الخدمات وتفعيل البيئة الافتراضية، يمكن تشغيل الاختبارات التالية. يتوقع اختبار المخزون بيانات التهيئة الأصلية؛ استخدم قاعدة بيانات تجريبية.</p>
+
+```bash
 python product_mcp_server/test_mcp.py
-
-# اختبارات تأكيد المخزون (تتوقع بيانات التهيئة الأصلية)
 python product_mcp_server/test_stock.py
-
-# التحقق من الاتصال بمزود الذكاء الاصطناعي
 python ai_service/test_connection.py
-
-# اختبار المساعد بشكل تفاعلي؛ اكتب exit للخروج
 python ai_service/test_agent.py
 ```
 
-### اختبارات التكامل الآلية (End-to-End)
-
-ثبّت مكتبات الاختبارات:
+<p dir="rtl" align="right">لتشغيل اختبار التكامل الآلي، ثبّت مكتبات الاختبار وتأكد من وجود متصفح Microsoft Edge. يستخدم الاختبار حساب موظف تجريبيًا في الرياض أو ينشئ حسابًا مؤقتًا باستخدام إعدادات المدير. يُشغّل على بيئة محلية تجريبية فقط؛ لأنه يغير المخزون مؤقتًا ويوقف حاوية كتالوج المنتجات ثم يعيد تشغيلها.</p>
 
 ```bash
 python -m pip install -r tests/requirements.txt
-```
-
-شغّل خدمات HTTP الأربع، وتأكد من تثبيت Microsoft Edge، ثم نفّذ:
-
-```bash
 python tests/integration_test.py
 ```
 
-يستطيع السكربت استخدام حساب موظف موجود في فرع الرياض من خلال متغيري البيئة `TEST_EMPLOYEE_USERNAME` و`TEST_EMPLOYEE_PASSWORD`. إذا لم تُضبط هذه المتغيرات أو تعذر استخدامها، يحاول إنشاء موظف مؤقت باستخدام `ADMIN_PASSWORD` من البيئة أو ملف `backoffice/.env`.
+<h3 dir="rtl" align="right">نتائج اختبار التكامل المحلي المسجلة</h3>
 
-> [!CAUTION]
-> شغّل اختبار التكامل على بيئة تطوير محلية يمكن الاستغناء عنها فقط. يغير السكربت المخزون مؤقتًا ويوقف حاوية Docker المسماة `hbntory-external-products-api`. ويحاول إعادة الكميات الأصلية وتشغيل الكتالوج وحذف الموظف المؤقت منطقيًا. تجنب عمليات المخزون المتزامنة، وراجع أي تحذيرات متعلقة باستعادة الحالة.
-
-### نتائج التكامل المسجلة
-
-سجّل الفريق النتائج التالية أثناء الاختبار المحلي قبل الدمج النهائي:
-
-| السيناريو | النتيجة المرصودة | الحالة |
+| Scenario | Observed result | Status |
 | :--- | :--- | :---: |
-| المخزون الأولي في الرياض للمنتج 1 | 10 وحدات | ناجح |
-| إضافة خمس وحدات عبر Backoffice | المساعد يجيب بـ15 وحدة | ناجح |
-| خصم خمس وحدات | المساعد يجيب بـ10 وحدات | ناجح |
-| تعطل الكتالوج | المساعد يجيب بـ`UNAVAILABLE` | ناجح |
-| استعادة الكتالوج | إعادة التشغيل واستجابة فحص الصحة | ناجح |
+| Live stock update | `10 → 15 → 10` units | PASS |
+| Product API outage and recovery | `UNAVAILABLE` / service restarted | PASS |
 
-```text
-RESULT: 2 / 2 tests passed
-PASS: Live stock update and restoration
-PASS: Product API outage and recovery
-```
+<p dir="rtl" align="right">نجح الاختباران في التشغيل المحلي المسجل قبل الدمج النهائي. لا تمثل هذه النتائج اختبارات CI/CD أو إعادة تشغيل مؤكدة للنسخة المدمجة. تفاصيل الاختبارات متوفرة في <a href="docs/integration_tests.md">وثيقة اختبار التكامل</a>.</p>
 
-هذه نتائج محلية مسجلة، وليست نتائج CI/CD. عُدلت طريقة التعامل مع بيانات دخول الاختبار لاحقًا؛ أعد تشغيل السكربت الحالي من `main` للتحقق من النسخة المدمجة. قد تتطلب الاختبارات المعتمدة على صياغة إجابة النموذج مراجعة إذا تغير شكل الاستجابة.
+<h2 dir="rtl" align="right">حدود النسخة الحالية</h2>
 
-## استكشاف الأخطاء وإصلاحها
+<ul dir="rtl" align="right">
+  <li>يعتمد المساعد على توفر مزود الذكاء الاصطناعي وكتالوج المنتجات الخارجي.</li>
+  <li>لا يدعم التطبيق حجز المنتجات أو تنفيذ عمليات الشراء أو حفظ سجل المحادثة.</li>
+  <li>يقتصر وصول خادم MCP إلى قاعدة البيانات حاليًا على SQLite.</li>
+  <li>تعرض واجهة المحادثة الردود كنص عادي دون معالجة تنسيق Markdown.</li>
+  <li>إعداد التشغيل مخصص للتطوير المحلي، وليس للنشر الإنتاجي.</li>
+</ul>
 
-| المشكلة | الحل أو التحقق المطلوب |
-| :--- | :--- |
-| `ERR_CONNECTION_REFUSED` | تأكد من تشغيل الخدمة المقابلة على المنفذ الصحيح |
-| ظهور `403 Forbidden` في لوحة الإدارة | استخدم المدير لإدارة المستخدمين والموظف لإدارة المخزون |
-| فشل بدء خدمة AI بسبب مفتاح مفقود | أنشئ `ai_service/.env` واضبط `AI_API_KEY` |
-| عدم توفر معلومات المنتجات | تحقق من Docker و`http://127.0.0.1:5001/health` |
-| تعذر الوصول إلى قاعدة المخزون | هيّئ SQLite وتأكد من تطابق المسار المطلق بين الخدمتين |
-| خطأ استيراد أو تشغيل MCP | فعّل البيئة المشتركة وثبّت متطلبات الخدمات الثلاث |
-| تعذر اتصال المتصفح بـ`/ask` | شغّل واجهة العميل على 5500 وتأكد من خدمة AI على 5002 |
-| تعذر تشغيل Edge من Playwright | ثبّت Microsoft Edge أو راجع إعداد المتصفح في الاختبار |
-| فشل اختبارات المخزون بعد تعديل يدوي | اختبر باستخدام بيانات التهيئة الأصلية؛ لا تحذف قاعدة بيانات تحتاج إليها |
-| ظهور `**` حرفيًا في الإجابات | الواجهة تعرض النص الصريح حاليًا؛ دعم Markdown بطريقة آمنة تحسين معروف |
+<h2 dir="rtl" align="right">التوثيق التقني</h2>
 
-## القرارات الهندسية وحدود النسخة الحالية
+<ul dir="rtl" align="right">
+  <li><a href="docs/architecture.md">معمارية النظام</a></li>
+  <li><a href="docs/database.md">تصميم قاعدة البيانات</a></li>
+  <li><a href="docs/auth.md">المصادقة والصلاحيات</a></li>
+  <li><a href="docs/decision_record.md">القرارات الهندسية</a></li>
+  <li><a href="docs/mcp_tests.md">اختبارات MCP</a></li>
+  <li><a href="docs/ai_tests.md">اختبارات المساعد</a></li>
+  <li><a href="docs/integration_tests.md">اختبارات التكامل</a></li>
+</ul>
 
-| القرار | السبب والمقايضة |
-| :--- | :--- |
-| توليد صفحات Backoffice على الخادم (SSR) | جمع إجراءات الموظفين والصلاحيات في تطبيق Flask واحد |
-| REST لاستفسارات العملاء | نموذج طلب واستجابة بسيط، دون بث تدريجي للإجابات |
-| MCP over stdio | لا يحتاج إلى منفذ شبكة إضافي؛ ويعمل بجانب خدمة AI على الجهاز نفسه |
-| أدوات مخزون مخصصة للقراءة فقط | حصر المساعد في الاستعلامات المحددة بدل السماح بتنفيذ SQL عشوائي |
-| SQLite | إعداد محلي بسيط؛ قارئ MCP الحالي يدعم ملفات SQLite فقط |
+<h2 dir="rtl" align="right">فريق العمل</h2>
 
-لا تشمل النسخة الأولية سجل محادثات دائمًا، أو حجز المخزون، أو إتمام عمليات الشراء، أو تحسين مسارات الفروع رياضيًا، أو Docker Compose موحدًا لكل الخدمات، أو استضافة عامة مجهزة للإنتاج. يظل دعم Markdown الآمن والتحقق النهائي بعد الدمج من نقاط التحسين والتسليم.
-
-## التوثيق الإضافي
-
-| الملف | المحتوى |
-| :--- | :--- |
-| [Architecture](docs/architecture.md) | مسؤوليات الخدمات وطرق التواصل |
-| [MVP Scope](docs/mvp.md) | نطاق النسخة الأولية وأولويات التنفيذ |
-| [Decision Record](docs/decision_record.md) | القرارات التقنية والمقايضات |
-| [Database](docs/database.md) | تصميم قاعدة البيانات وقواعد المخزون |
-| [Authentication](docs/auth.md) | الجلسات وتخزين كلمات المرور والأدوار |
-| [Service Diagram](docs/service_diagram.mmd) | مصدر مخطط المعمارية بصيغة Mermaid |
-| [MCP Tests](docs/mcp_tests.md) | تقارير اختبارات الكتالوج والمخزون |
-| [AI Tests](docs/ai_tests.md) | اختبارات سلوك المساعد والموثوقية |
-| [Integration Tests](docs/integration_tests.md) | سيناريوهات التكامل الشاملة ونتائجها |
-
-<a name="team"></a>
-
-## فريق العمل
-
-<div align="center">
-
-| محمد البديع | محمد الماضي | راكان الجزار |
-| :---: | :---: | :---: |
-| عضو فريق التطوير | عضو فريق التطوير | عضو فريق التطوير |
-
-**Holberton School · Integrative Project**
-
-</div>
-
-طُوّر المشروع بتعاون الأعضاء الثلاثة، وتوزعت المسؤوليات التقنية على النحو التالي:
-
-| المسار | المسؤوليات |
-| :--- | :--- |
-| Member 1 | قاعدة البيانات والمصادقة والتفويض وقواعد المخزون |
-| Member 2 | إجراءات لوحة الإدارة وواجهة العملاء |
-| Member 3 | خادم Product MCP وأدوات المخزون والمساعد الذكي وواجهة AI REST واختبارات التكامل |
-
-يمكن الاطلاع على [مساهمي المستودع](https://github.com/MadMan664/hbntory/graphs/contributors) و[طلبات الدمج](https://github.com/MadMan664/hbntory/pulls?q=is%3Apr) لمراجعة سجل المساهمات.
-
-## الشكر والترخيص
-
-طُوّر HBntory ضمن مشروع Holberton School التكاملي. توفر المدرسة كتالوج المنتجات من خلال المستودع التعليمي المستقل [HBntory External Product API](https://github.com/hbtn-edu/hbntory-products-api).
-
-لا يتضمن المستودع حاليًا ملف ترخيص. لا يُفترض وجود ترخيص مفتوح المصدر؛ يُرجع إلى أصحاب المستودع للحصول على الأذونات التي تتجاوز الحقوق الافتراضية المعمول بها.
-
----
-
-<div align="center">
-
-**HBntory** — حيث تلتقي إدارة المخزون بالذكاء الاصطناعي واللغة الطبيعية.
-
-طُوّر ضمن المشروع التكاملي في Holberton School.
-
-**محمد البديع · محمد الماضي · راكان الجزار**
-
-</div>
+<ul dir="rtl" align="right">
+  <li>محمد البديع</li>
+  <li>محمد الماضي</li>
+  <li>راكان الجزار</li>
+</ul>
