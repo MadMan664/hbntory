@@ -90,4 +90,5 @@ input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   cursor: pointer;
 }
 #send:hover { background: var(--accent-dark); }
-#send:disabled { opacity: 0.6; cursor: wait; }
+#send:disabled, #send:disabled:hover { opacity: 0.6; cursor: wait; background: var(--accent); }
+.example:disabled, input:disabled { opacity: 0.6; cursor: wait; }

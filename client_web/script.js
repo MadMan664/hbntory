@@ -4,6 +4,19 @@ const form = document.getElementById("ask-form");
 const input = document.getElementById("question");
 const sendButton = document.getElementById("send");
 const messages = document.getElementById("messages");
+const examples = document.querySelectorAll(".example");
+
+let busy = false;
+
+function setBusy(value) {
+  // Lock every way of asking while the answer is loading
+  busy = value;
+  sendButton.disabled = value;
+  input.disabled = value;
+  examples.forEach(function (button) {
+    button.disabled = value;
+  });
+}
 
 function addBubble(text, type) {
   const bubble = document.createElement("div");
@@ -14,10 +27,26 @@ function addBubble(text, type) {
   return bubble;
 }
 
+function formatAnswer(text) {
+  // Escape HTML first, so the answer cannot add tags to the page
+  const safe = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  return safe
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>") // **bold** -> bold
+    .replace(/^\s*[*-]\s+/gm, "• ")                     // "* item" or "- item" -> bullet
+    .replace(/\*/g, "");                                 // remove any leftover *
+}
+
 async function ask(question) {
+  if (busy) {
+    return;
+  }
+  setBusy(true);
   addBubble(question, "user");
   const answer = addBubble("Thinking...", "bot loading");
-  sendButton.disabled = true;
 
   try {
     const response = await fetch(url, {
@@ -31,27 +60,28 @@ async function ask(question) {
     }
 
     const data = await response.json();
-    answer.textContent = data.answer;
+    answer.innerHTML = formatAnswer(data.answer);
     answer.className = "bubble bot";
   } catch (error) {
     answer.textContent = "Sorry, the assistant is not available right now. Please try again later.";
     answer.className = "bubble bot error";
   }
 
-  sendButton.disabled = false;
+  setBusy(false);
+  input.focus();
 }
 
 form.addEventListener("submit", function (event) {
   event.preventDefault();
   const question = input.value.trim();
-  if (question === "") {
+  if (question === "" || busy) {
     return;
   }
   input.value = "";
   ask(question);
 });
 
-document.querySelectorAll(".example").forEach(function (button) {
+examples.forEach(function (button) {
   button.addEventListener("click", function () {
     ask(button.textContent);
   });
