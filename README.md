@@ -386,7 +386,6 @@ python tests/integration_test.py
   <li>يعتمد المساعد على توفر مزود الذكاء الاصطناعي وكتالوج المنتجات الخارجي.</li>
   <li>لا يدعم التطبيق حجز المنتجات أو تنفيذ عمليات الشراء أو حفظ سجل المحادثة.</li>
   <li>يقتصر وصول خادم MCP إلى قاعدة البيانات حاليًا على SQLite.</li>
-  <li>تعرض واجهة المحادثة الردود كنص عادي دون معالجة تنسيق Markdown.</li>
   <li>إعداد التشغيل مخصص للتطوير المحلي، وليس للنشر الإنتاجي.</li>
 </ul>
 
@@ -397,6 +396,7 @@ python tests/integration_test.py
   <li><a href="docs/database.md">تصميم قاعدة البيانات</a></li>
   <li><a href="docs/auth.md">المصادقة والصلاحيات</a></li>
   <li><a href="docs/decision_record.md">القرارات الهندسية</a></li>
+  <li><a href="docs/backoffice_ui.md">واجهات Backoffice والعميل</a></li>
   <li><a href="docs/mcp_tests.md">اختبارات MCP</a></li>
   <li><a href="docs/ai_tests.md">اختبارات المساعد</a></li>
   <li><a href="docs/integration_tests.md">اختبارات التكامل</a></li>
