@@ -1,21 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Backoffice - User</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-  <p><a href="/admin/users">Back to users</a></p>
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/admin/users" class="back">← Back to users</a></p>
 
+<div class="card narrow">
   {% if user %}
     <h1>Edit {{ user.username }}</h1>
   {% else %}
     <h1>Create user</h1>
-  {% endif %}
-
-  {% if error %}
-    <p class="message">{{ error }}</p>
   {% endif %}
 
   <form method="post">
@@ -43,5 +34,5 @@
 
     <button>Save</button>
   </form>
-</body>
-</html>
+</div>
+{% endblock %}

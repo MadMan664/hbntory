@@ -2,17 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HBntory Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>Ask about our products</h1>
+  <main class="chat">
+    <header>
+      <h1>HBntory Assistant</h1>
+      <p>Ask about our products and which branch has them in stock.</p>
+    </header>
+
+    <div id="messages" class="messages" aria-live="polite">
+      <div class="bubble bot">Hi! Ask me about a product, a branch, or a shopping list.</div>
+    </div>
+
+    <div class="examples">
+      <button type="button" class="example">Give me details about product 1</button>
+      <button type="button" class="example">Which branch has stock of monitors?</button>
+      <button type="button" class="example">What products can I find in the Jeddah branch?</button>
+      <button type="button" class="example">I want 3 laptops and 2 mice. Which branch should I visit?</button>
+    </div>
+
     <form id="ask-form">
-      <input id="question" placeholder="e.g. Which branch has 3 laptops?" required>
-      <button type="submit">Ask</button>
+      <input id="question" placeholder="Type your question..." autocomplete="off" required>
+      <button id="send" type="submit">Send</button>
     </form>
-    <div id="answer" aria-live="polite"></div>
   </main>
   <script src="script.js"></script>
 </body>

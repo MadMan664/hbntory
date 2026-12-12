@@ -1,19 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Backoffice - Stock</title>
-  <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-  <p><a href="/logout">Log out</a></p>
-  <h1>Branch: {{ branch }}</h1>
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ branch }} branch</h1>
 
-  {% if message %}
-    <p class="message">{{ message }}</p>
-  {% endif %}
-
-  <h3>Products in stock</h3>
+<div class="card">
+  <h2>Products in stock</h2>
   {% if stock %}
     <table>
       <tr><th>ID</th><th>Product</th><th>Quantity</th></tr>
@@ -22,27 +12,35 @@
       {% endfor %}
     </table>
   {% else %}
-    <p>No products in stock.</p>
+    <p class="empty">No products in stock.</p>
   {% endif %}
+</div>
 
-  <h3>Check quantity</h3>
-  <form action="/stock/check">
-    {% include "product_select.html" %}
-    <button>Check</button>
-  </form>
+<div class="grid">
+  <div class="card">
+    <h2>Check quantity</h2>
+    <form action="/stock/check">
+      {% include "product_select.html" %}
+      <button>Check</button>
+    </form>
+  </div>
 
-  <h3>Add stock</h3>
-  <form action="/stock/add" method="post">
-    {% include "product_select.html" %}
-    <input name="quantity" type="number" min="1" placeholder="Quantity" required>
-    <button>Add</button>
-  </form>
+  <div class="card">
+    <h2>Add stock</h2>
+    <form action="/stock/add" method="post">
+      {% include "product_select.html" %}
+      <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+      <button>Add</button>
+    </form>
+  </div>
 
-  <h3>Remove stock</h3>
-  <form action="/stock/remove" method="post">
-    {% include "product_select.html" %}
-    <input name="quantity" type="number" min="1" placeholder="Quantity" required>
-    <button>Remove</button>
-  </form>
-</body>
-</html>
+  <div class="card">
+    <h2>Remove stock</h2>
+    <form action="/stock/remove" method="post">
+      {% include "product_select.html" %}
+      <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+      <button>Remove</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

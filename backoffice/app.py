@@ -33,7 +33,9 @@ def close_db(error):
 
 @app.route("/")
 def home():
-    return "اهلا في المخزون"
+    if g.user.role == "admin":
+        return redirect(url_for("admin.list_users"))
+    return redirect(url_for("stock.list_stock"))
 
 
 if __name__ =="__main__":

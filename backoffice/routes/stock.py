@@ -8,14 +8,14 @@ from services.stock_rules import StockError, add_stock, remove_stock
 stock_bp = Blueprint("stock", __name__)
 
 
-def show_page(message=""):
+def show_page(message="", error=""):
     """Show the stock page of the logged-in user's branch."""
     try:
         products = list_products()
     except ProductAPIError:
         products = {}
-        if message == "":
-            message = "Product API is not available, showing product ids only"
+        if error == "":
+            error = "Product API is not available, showing product ids only"
 
     rows = g.db.query(Stock).filter_by(branch_id=g.user.branch_id).all()
     in_stock = []
@@ -26,7 +26,8 @@ def show_page(message=""):
                              "quantity": row.quantity})
 
     return render_template("employee.html", branch=g.user.branch.name,
-                           stock=in_stock, products=products, message=message)
+                           stock=in_stock, products=products,
+                           message=message, error=error)
 
 
 @stock_bp.route("/stock")
@@ -40,7 +41,7 @@ def list_stock():
 def check():
     product_id = request.args.get("product_id", "").strip()
     if not product_id.isdigit():
-        return show_page("Choose a product")
+        return show_page(error="Choose a product")
 
     row = g.db.query(Stock).filter_by(branch_id=g.user.branch_id,
                                       product_id=int(product_id)).first()
@@ -55,7 +56,7 @@ def add():
         new_quantity = add_stock(g.db, g.user, request.form.get("product_id"),
                                  request.form.get("quantity"))
     except StockError as error:
-        return show_page(str(error))
+        return show_page(error=str(error))
     return show_page("Stock added. New quantity: " + str(new_quantity))
 
 
@@ -66,5 +67,5 @@ def remove():
         new_quantity = remove_stock(g.db, g.user, request.form.get("product_id"),
                                     request.form.get("quantity"))
     except StockError as error:
-        return show_page(str(error))
+        return show_page(error=str(error))
     return show_page("Stock removed. New quantity: " + str(new_quantity))
