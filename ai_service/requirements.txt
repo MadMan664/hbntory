@@ -1,3 +1,5 @@
 openai
 mcp>=2,<3
 python-dotenv
+flask
+flask-cors
