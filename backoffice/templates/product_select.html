@@ -1,0 +1,9 @@
+{% if products %}
+  <select name="product_id" required>
+    {% for id, name in products.items() %}
+      <option value="{{ id }}">{{ id }} - {{ name }}</option>
+    {% endfor %}
+  </select>
+{% else %}
+  <input name="product_id" type="number" min="1" placeholder="Product ID" required>
+{% endif %}

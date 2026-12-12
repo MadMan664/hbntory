@@ -5,11 +5,13 @@ from flask import g, redirect, request, url_for
 from config import SECRET_KEY
 from db import SessionLocal
 from routes.auth import auth_bp, load_user
+from routes.admin import admin_bp
 
 app = Flask(__name__)
 app.register_blueprint(stock_bp)
 app.config["SECRET_KEY"] = SECRET_KEY
 app.register_blueprint(auth_bp)
+app.register_blueprint(admin_bp)
 
 
 @app.before_request
@@ -31,7 +33,9 @@ def close_db(error):
 
 @app.route("/")
 def home():
-    return "اهلا في المخزون"
+    if g.user.role == "admin":
+        return redirect(url_for("admin.list_users"))
+    return redirect(url_for("stock.list_stock"))
 
 
 if __name__ =="__main__":

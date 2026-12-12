@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html>
-<head><title>Backoffice - Login</title></head>
-<body>
-  <h1>Backoffice</h1>
-  {% if error %}<p>{{ error }}</p>{% endif %}
+{% extends "base.html" %}
+{% block content %}
+<div class="card login">
+  <h1>Log in</h1>
   <form method="post">
     <label>Username <input name="username" required></label>
     <label>Password <input name="password" type="password" required></label>
     <button type="submit">Log in</button>
   </form>
-</body>
-</html>
+</div>
+{% endblock %}

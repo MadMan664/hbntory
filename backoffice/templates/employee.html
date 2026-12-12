@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ branch }} branch</h1>
+
+<div class="card">
+  <h2>Products in stock</h2>
+  {% if stock %}
+    <table>
+      <tr><th>ID</th><th>Product</th><th>Quantity</th></tr>
+      {% for item in stock %}
+        <tr><td>{{ item.id }}</td><td>{{ item.name }}</td><td>{{ item.quantity }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty">No products in stock.</p>
+  {% endif %}
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Check quantity</h2>
+    <form action="/stock/check">
+      {% include "product_select.html" %}
+      <button>Check</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Add stock</h2>
+    <form action="/stock/add" method="post">
+      {% include "product_select.html" %}
+      <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+      <button>Add</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Remove stock</h2>
+    <form action="/stock/remove" method="post">
+      {% include "product_select.html" %}
+      <input name="quantity" type="number" min="1" placeholder="Quantity" required>
+      <button>Remove</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
