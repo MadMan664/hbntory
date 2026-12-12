@@ -1,4 +1,5 @@
-from flask import Blueprint, g, render_template, request
+from flask import (Blueprint, flash, g, get_flashed_messages, redirect,
+                   render_template, request, url_for)
 
 from models import Stock
 from routes.auth import common_required
@@ -10,6 +11,13 @@ stock_bp = Blueprint("stock", __name__)
 
 def show_page(message="", error=""):
     """Show the stock page of the logged-in user's branch."""
+    # Messages saved by add/remove before they redirected here
+    for category, text in get_flashed_messages(with_categories=True):
+        if category == "error":
+            error = text
+        else:
+            message = text
+
     try:
         products = list_products()
     except ProductAPIError:
@@ -55,9 +63,11 @@ def add():
     try:
         new_quantity = add_stock(g.db, g.user, request.form.get("product_id"),
                                  request.form.get("quantity"))
+        flash("Stock added. New quantity: " + str(new_quantity), "message")
     except StockError as error:
-        return show_page(error=str(error))
-    return show_page("Stock added. New quantity: " + str(new_quantity))
+        flash(str(error), "error")
+    # Redirect so refreshing the page does not repeat the change
+    return redirect(url_for("stock.list_stock"))
 
 
 @stock_bp.route("/stock/remove", methods=["POST"])
@@ -66,6 +76,8 @@ def remove():
     try:
         new_quantity = remove_stock(g.db, g.user, request.form.get("product_id"),
                                     request.form.get("quantity"))
+        flash("Stock removed. New quantity: " + str(new_quantity), "message")
     except StockError as error:
-        return show_page(error=str(error))
-    return show_page("Stock removed. New quantity: " + str(new_quantity))
+        flash(str(error), "error")
+    # Redirect so refreshing the page does not repeat the change
+    return redirect(url_for("stock.list_stock"))
